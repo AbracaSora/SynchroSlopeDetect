@@ -69,7 +69,7 @@ class Detector:
         # 将边缘图用红色叠加到原图上
         highlighted = self.after.copy()
         highlighted[diff_final != 0] = [0, 0, 255]
-        return highlighted
+        return self.origin, highlighted, self.new_mask
 
 
 if __name__ == "__main__":

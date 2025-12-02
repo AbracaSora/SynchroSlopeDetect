@@ -1,0 +1,6 @@
+DJIThermalSDK/*
+.DS_Store
+.idea/
+.vscode/
+*.log
+log/*

@@ -15,11 +15,11 @@ def file_reader(file_path):
 if not os.path.exists('log'):
     os.makedirs('log')
 
-img1 = file_reader('images/弓桥05-下侧/1.jpg')
+img1 = file_reader('images/弓桥02-全景/1.png')
 img1 = cv2.resize(img1, (640, 480))
-img2 = file_reader('images/弓桥05-下侧/2.jpg')
+img2 = file_reader('images/弓桥02-全景/2.png')
 img2 = cv2.resize(img2, (640, 480))
-mask = file_reader('images/弓桥05-下侧/mask.jpg')
+mask = file_reader('images/弓桥02-全景/mask.png')
 mask = cv2.resize(mask, (640, 480))
 after = img2.copy()
 ori, _, _, _ = Registration.siftImageAlignment(img2, img1)
@@ -48,17 +48,16 @@ result1, _, _, mask = Registration.siftImageAlignment(img2, img1, mask=mask)
 
 gaussian_kernel = cv2.getGaussianKernel(5, 1.5)
 result1 = cv2.filter2D(result1, -1, gaussian_kernel)
-cv2.imwrite('log/result1.jpg', result1)
 result2 = cv2.filter2D(result2, -1, gaussian_kernel)
-cv2.imwrite('log/result2.jpg', result2)
 diff = cv2.absdiff(result1, result2)
 cv2.imwrite('log/diff.jpg', diff)
 # 均值去噪
 diff = cv2.cvtColor(diff, cv2.COLOR_BGR2GRAY)
 diff = bm3d.bm3d(diff, sigma_psd=0.15)
 diff = np.uint8(diff)
-_, diff = cv2.threshold(diff, 40, 255, cv2.THRESH_BINARY)
-
+# _, diff = cv2.threshold(diff, 40, 255, cv2.THRESH_BINARY)
+# Otsu自适应阈值
+_, diff = cv2.threshold(diff, 0, 255, cv2.THRESH_OTSU)
 # cv2.imwrite('log/diff_blur.jpg', diff)
 # 保留差距较大的区域
 
@@ -82,9 +81,8 @@ diff = cv2.cvtColor(diff, cv2.COLOR_GRAY2BGR)
 cv2.imwrite('log/diff_morphology.jpg', diff)
 edge_diff = cv2.Canny(diff, 50, 150)
 cv2.imwrite('log/edge_diff.jpg', edge_diff)
-white_pixel = np.where(edge_diff == 255)
-ori[white_pixel[0], white_pixel[1]] = [0, 0, 255]
-after[white_pixel[0], white_pixel[1]] = [0, 0, 255]
+ori[edge_diff == 255] = [0, 0, 255]
+after[edge_diff == 255] = [0, 0, 255]
 # 将edge_diff转换为三通道图像以便显示
 edge_diff = cv2.cvtColor(edge_diff, cv2.COLOR_GRAY2BGR)
 # 显示结果
